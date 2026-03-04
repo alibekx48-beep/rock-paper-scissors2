@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>📱 Tosh · Qog'oz · Qaychi | Mobil</title>
+    <!-- Font Awesome 5 (qo'llar uchun) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0f1c 0%, #1a1f35 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* Asosiy oyna — shisha effekt */
+        .game-container {
+            max-width: 500px;  /* mobil uchun qulay maksimal kenglik */
+            width: 100%;
+            background: rgba(20, 25, 45, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(120, 180, 255, 0.2) inset;
+            padding: 20px 15px 30px 15px;
+            transition: all 0.3s;
+        }
+
+        /* Sarlavha va neon chiziq */
+        .game-title {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .game-title h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd966, #a0d8ff, #ff9f9f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(255, 220, 100, 0.5);
+            line-height: 1.2;
+        }
+
+        .game-title p {
+            color: #9bb5ff;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(0, 20, 40, 0.6);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #2f4172;
+            margin-top: 5px;
+        }
+
+        /* Scoreboard */
+        .score-panel {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .score-card {
+            background: rgba(12, 18, 34, 0.7);
+            border-radius: 40px;
+            padding: 10px 20px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #3d506e;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .score-card .label {
+            font-size: 1rem;
+            color: #b3ceff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fbe4a0;
+            line-height: 1.2;
+            text-shadow: 0 0 20px #ffb347;
+        }
+
+        /* Maydon — ikki qo'l va countdown */
+        .arena {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px 10px;
+            flex-wrap: wrap;
+            margin: 20px 0 15px;
+            position: relative;
+        }
+
+        .hand-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 10px 15px #00000060);
+            flex: 1 1 auto;
+        }
+
+        .hand-label {
+            color: #c6daff;
+            font-size: 1rem;
+            background: rgba(0, 15, 30, 0.5);
+            padding: 4px 15px;
+            border-radius: 20px;
+            border: 1px solid #3f5b8c;
+            backdrop-filter: blur(4px);
+            margin-top: 5px;
+        }
+
+        .hand-icon {
+            font-size: 6rem;  /* mobil uchun mos */
+            color: #ffeaa5;
+            transition: transform 0.2s ease, color 0.15s, text-shadow 0.2s;
+            filter: drop-shadow(0 0 15px #70c8ff);
+            line-height: 1;
+        }
+
+        /* animatsiya: silkitish (qo'llar harakatlanadi) */
+        .hand-icon.shake {
+            animation: hand-shake 0.4s infinite ease-in-out;
+        }
+
+        @keyframes hand-shake {
+            0% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(12deg) translateY(-6px); }
+            50% { transform: rotate(-8deg) translateY(4px); }
+            75% { transform: rotate(10deg) translateY(-2px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        /* qo'l maxsus porlashi (natijada) */
+        .hand-icon.pop {
+            animation: pop-glow 0.3s ease-out;
+        }
+
+        @keyframes pop-glow {
+            0% { transform: scale(1); text-shadow: 0 0 10px gold; }
+            50% { transform: scale(1.1); text-shadow: 0 0 30px #ffd966, 0 0 50px orange; }
+            100% { transform: scale(1); text-shadow: 0 0 15px #70c8ff; }
+        }
+
+        /* Countdown doirasi */
+        .countdown-box {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 60px;
+            padding: 10px 15px;
+            border: 3px solid #ffd966;
+            box-shadow: 0 0 20px #ffae42, inset 0 0 8px #fff2b5;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #fffed8;
+            min-width: 70px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            line-height: 1;
+        }
+
+        /* V/S chizigi */
+        .vs-divider {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #657eb3;
+            text-shadow: 0 0 10px #3b4e7a;
+        }
+
+        /* Tugmalar va natija */
+        .action-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;  /* mobilda ustun qilib joylashtirish */
+            gap: 12px;
+            width: 100%;
+            margin: 15px 0 10px;
+        }
+
+        .choice-btn {
+            background: rgba(25, 35, 60, 0.9);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            color: #e7f0ff;
+            backdrop-filter: blur(6px);
+            border: 1px solid #5f7bbf;
+            box-shadow: 0 6px 0 #0b1424, 0 8px 15px #00000080;
+            cursor: pointer;
+            transition: 0.07s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .choice-btn span {
+            font-size: 1.2rem;
+            background: #263a5e;
+            padding: 4px 15px;
+            border-radius: 30px;
+        }
+
+        .choice-btn i {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 8px cyan);
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #0b1424, 0 15px 20px black;
+            background: #2c3f6e;
+            border-color: #adc8ff;
+        }
+
+        .choice-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0b1424;
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.35;
+            filter: grayscale(70%);
+            cursor: not-allowed;
+            box-shadow: 0 4px 0 #0b1424;
+            transform: translateY(4px);
+        }
+
+        .result-message {
+            font-size: 1.3rem;
+            background: linear-gradient(145deg, #162135, #0e1628);
+            padding: 12px 20px;
+            border-radius: 40px;
+            border: 1px solid #ffe484;
+            box-shadow: 0 0 20px #ffa047;
+            color: #ffecb3;
+            font-weight: 600;
+            margin: 10px 0 8px;
+            min-width: 240px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            width: 100%;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 2px solid #647db3;
+            color: #d7e5ff;
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: 0.2s;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 5px;
+            width: auto;
+            min-width: 200px;
+        }
+
+        .reset-btn:hover {
+            background: #263a60;
+            border-color: #ffd966;
+            color: #fff2c0;
+            box-shadow: 0 0 20px #fff3b0;
+        }
+
+        /* Juda kichik ekranlar uchun qo'shimcha optimizatsiya */
+        @media (max-width: 380px) {
+            .hand-icon {
+                font-size: 4.5rem;
+            }
+            .countdown-box {
+                font-size: 2.2rem;
+                padding: 8px 10px;
+                min-width: 60px;
+            }
+            .score-card .value {
+                font-size: 2rem;
+            }
+            .choice-btn {
+                font-size: 1.4rem;
+                padding: 12px 15px;
+            }
+            .choice-btn span {
+                font-size: 1rem;
+            }
+            .result-message {
+                font-size: 1.1rem;
+                padding: 10px 15px;
+            }
+        }
+
+        /* yuklanishdagi asosiy holat */
+        .hand-icon {
+            color: #fadfad;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-title">
+        <h1>✧ TOSH · QOG'OZ · QAYCHI ✧</h1>
+        <p>🤖 bot bilan jang</p>
+    </div>
+
+    <!-- SCORE -->
+    <div class="score-panel">
+        <div class="score-card">
+            <div class="label">👤 Siz</div>
+            <div class="value" id="player-score">0</div>
+        </div>
+        <div class="score-card">
+            <div class="label">🤖 Bot</div>
+            <div class="value" id="bot-score">0</div>
+        </div>
+    </div>
+
+    <!-- ARENA: ikki qo'l + countdown -->
+    <div class="arena">
+        <!-- o'yinchi qo'li -->
+        <div class="hand-zone">
+            <i class="fas fa-hand-rock hand-icon" id="player-hand"></i>
+            <span class="hand-label">SIZ</span>
+        </div>
+
+        <!-- countdown va VS -->
+        <div class="vs-divider">VS</div>
+        <div class="countdown-box" id="countdown">⚡</div>
+
+        <!-- bot qo'li -->
+        <div class="hand-zone">
+            <i class="fas fa-hand-rock hand-icon" id="bot-hand"></i>
+            <span class="hand-label">BOT</span>
+        </div>
+    </div>
+
+    <!-- tugmalar va natija -->
+    <div class="action-panel">
+        <div class="choices">
+            <button class="choice-btn" id="rock" data-choice="rock">
+                <i class="fas fa-hand-rock"></i> <span>Tosh</span>
+            </button>
+            <button class="choice-btn" id="paper" data-choice="paper">
+                <i class="fas fa-hand-paper"></i> <span>Qog'oz</span>
+            </button>
+            <button class="choice-btn" id="scissors" data-choice="scissors">
+                <i class="fas fa-hand-scissors"></i> <span>Qaychi</span>
+            </button>
+        </div>
+        <div class="result-message" id="result-text">⚔️ tanlovni boshlang</div>
+        <button class="reset-btn" id="reset-game"><i class="fas fa-redo-alt"></i> Yangi o'yin</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------- elementlar --------
+        const playerHand = document.getElementById('player-hand');
+        const botHand = document.getElementById('bot-hand');
+        const countdownEl = document.getElementById('countdown');
+        const resultText = document.getElementById('result-text');
+        const playerScoreSpan = document.getElementById('player-score');
+        const botScoreSpan = document.getElementById('bot-score');
+        const rockBtn = document.getElementById('rock');
+        const paperBtn = document.getElementById('paper');
+        const scissorsBtn = document.getElementById('scissors');
+        const resetBtn = document.getElementById('reset-game');
+        const choiceBtns = [rockBtn, paperBtn, scissorsBtn];
+
+        // ------- holat ----------
+        let playerScore = 0;
+        let botScore = 0;
+        let isPlaying = false;           // countdown davom etayotgan bo'lsa true
+        let countdownInterval = null;
+        let currentPlayerChoice = null;   // 'rock', 'paper', 'scissors'
+
+        // Ikonka classlari
+        const handMap = {
+            rock: 'fa-hand-rock',
+            paper: 'fa-hand-paper',
+            scissors: 'fa-hand-scissors'
+        };
+
+        // ------- yordamchi funksiyalar -------
+        function disableButtons(disabled = true) {
+            choiceBtns.forEach(btn => {
+                btn.disabled = disabled;
+            });
+        }
+
+        // qo'llarni to'xtatish va kerakli ikonka qo'yish
+        function setHands(playerChoice, botChoice) {
+            // eski animatsiyalarni tozalash
+            playerHand.classList.remove('shake', 'pop');
+            botHand.classList.remove('shake', 'pop');
+
+            // ikonkalarni yangilash
+            playerHand.className = `fas ${handMap[playerChoice]} hand-icon`;
+            botHand.className = `fas ${handMap[botChoice]} hand-icon`;
+
+            // qisqa pop effekti
+            playerHand.classList.add('pop');
+            botHand.classList.add('pop');
+            setTimeout(() => {
+                playerHand.classList.remove('pop');
+                botHand.classList.remove('pop');
+            }, 300);
+        }
+
+        // bot tanlovi (tasodifiy)
+        function getBotChoice() {
+            const choices = ['rock', 'paper', 'scissors'];
+            const random = Math.floor(Math.random() * 3);
+            return choices[random];
+        }
+
+        // g'olibni aniqlash
+        function getWinner(player, bot) {
+            if (player === bot) return 'draw';
+            if (
+                (player === 'rock' && bot === 'scissors') ||
+                (player === 'paper' && bot === 'rock') ||
+                (player === 'scissors' && bot === 'paper')
+            ) {
+                return 'player';
+            }
+            return 'bot';
+        }
+
+        // natija matni va score yangilash
+        function updateScoreAndResult(winner, playerChoice, botChoice) {
+            let message = '';
+            if (winner === 'player') {
+                playerScore++;
+                message = `🎉 Siz yutdingiz! ${emojiChoice(playerChoice)} → ${emojiChoice(botChoice)}`;
+            } else if (winner === 'bot') {
+                botScore++;
+                message = `💔 Bot yutdi... ${emojiChoice(playerChoice)} → ${emojiChoice(botChoice)}`;
+            } else {
+                message = `🤝 Durrang! Ikkala ${emojiChoice(playerChoice)}`;
+            }
+            playerScoreSpan.innerText = playerScore;
+            botScoreSpan.innerText = botScore;
+            resultText.innerText = message;
+        }
+
+        // chiroyli emoji (qo'shimcha)
+        function emojiChoice(choice) {
+            switch(choice) {
+                case 'rock': return '✊';
+                case 'paper': return '✋';
+                case 'scissors': return '✌️';
+                default: return '';
+            }
+        }
+
+        // countdown ni to'xtatish (agar bor bo'lsa)
+        function stopCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            isPlaying = false;
+            // qo'llardan shakeni olib tashlash
+            playerHand.classList.remove('shake');
+            botHand.classList.remove('shake');
+        }
+
+        // countdown boshlash (3-2-1)
+        function startCountdown(playerChoice) {
+            // agar allaqachon countdown ketayotgan bo'lsa to'xtatamiz
+            stopCountdown();
+
+            isPlaying = true;
+            disableButtons(true);          // tugmalarni bloklash
+
+            // qo'llarni boshlang'ich holat (shaking) va bir xil ikonka (masalan tosh) lekin ular harakatlanadi
+            // eski natija tozalanadi
+            playerHand.classList.remove('pop');
+            botHand.classList.remove('pop');
+            playerHand.className = `fas fa-hand-rock hand-icon shake`;  // harakatdagi tosh
+            botHand.className = `fas fa-hand-rock hand-icon shake`;
+
+            let count = 3;                  // 3 dan boshlaymiz
+            countdownEl.innerText = count;
+
+            countdownInterval = setInterval(() => {
+                count -= 1;
+                countdownEl.innerText = count;
+
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    // countdown tugadi: endi natijani ko'rsatamiz
+                    finishRound(playerChoice);
+                }
+            }, 800); // 0.8 soniya tezroq va tabiiy his qilish uchun
+        }
+
+        // Raund yakuni: bot tanlaydi, qo'llar yangilanadi, winner chiqariladi
+        function finishRound(playerChoice) {
+            // bot uchun tasodifiy tanlov
+            const botChoice = getBotChoice();
+
+            // qo'llarni yangilash (shakeni olib tashlaymiz)
+            setHands(playerChoice, botChoice);
+
+            // g'olib
+            const winner = getWinner(playerChoice, botChoice);
+            updateScoreAndResult(winner, playerChoice, botChoice);
+
+            // countdown display ni "⚡" ga qaytarish
+            countdownEl.innerText = '⚡';
+
+            // tugmalarni qayta ishga tushirish
+            disableButtons(false);
+            isPlaying = false;
+        }
+
+        // tanlov qilinganda ishga tushadi
+        function onPlayerChoose(choice) {
+            if (isPlaying) return;          // agar countdown ketayotgan bo'lsa boshqa tanlovni bloklash
+
+            currentPlayerChoice = choice;
+            startCountdown(choice);
+        }
+
+        // o'yinni to'liq resetlash
+        function resetGame() {
+            // countdownni to'xtat
+            stopCountdown();
+            // ballarni nolga
+            playerScore = 0;
+            botScore = 0;
+            playerScoreSpan.innerText = '0';
+            botScoreSpan.innerText = '0';
+            // qo'llarni default holat (tosh, harakatsiz)
+            playerHand.className = 'fas fa-hand-rock hand-icon';
+            botHand.className = 'fas fa-hand-rock hand-icon';
+            countdownEl.innerText = '⚡';
+            resultText.innerText = '⚔️ tanlovni boshlang';
+            // tugmalarni active qil
+            disableButtons(false);
+            isPlaying = false;
+        }
+
+        // ------- event listenerlar ---------
+        rockBtn.addEventListener('click', () => onPlayerChoose('rock'));
+        paperBtn.addEventListener('click', () => onPlayerChoose('paper'));
+        scissorsBtn.addEventListener('click', () => onPlayerChoose('scissors'));
+
+        resetBtn.addEventListener('click', resetGame);
+
+        // sayt yuklanganda toza holat
+        resetGame();
+
+        // qo'shimcha: tugmalarni bosganda ovozsiz animatsiya (ixtiyoriy)
+        // hech qanday muammo bo'lmasligi uchun
+    })();
+</script>
+</body>
+</html>
